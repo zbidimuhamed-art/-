@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المعراج - نظام مقاسات كبائن المصاعد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { font-size: 16px; }
+        body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #1b5e20 100%); min-height: 100vh; padding: 10px; overflow-x: hidden; }
+        .container { max-width: 100%; width: 100%; margin: 0 auto; background: rgba(255, 255, 255, 0.98); border-radius: 15px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); overflow: hidden; }
+        .header { 
+            background: linear-gradient(135deg, #0d47a1 0%, #1976d2 50%, #0d47a1 100%); 
+            color: white; 
+            padding: 25px 20px; 
+            text-align: center; 
+            border-bottom: 4px solid #4caf50; 
+            position: relative; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .header-center {
+            flex: 1;
+            text-align: center;
+        }
+        .header-right {
+            position: absolute;
+            right: 0;
+            top: 0;
+            text-align: right;
+        }
+        .logo-text { 
+            font-size: clamp(2.5rem, 10vw, 5rem); 
+            font-weight: 800; 
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4); 
+            margin-bottom: 10px; 
+            letter-spacing: 2px; 
+        }
+        .system-title {
+            font-size: clamp(1.3rem, 5vw, 2rem);
+            font-weight: 700;
+            color: #c8e6c9;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        .designer-credit { 
+            font-family: 'Amiri', serif; 
+            font-size: clamp(0.65rem, 2.5vw, 0.8rem); 
+            color: #4caf50; 
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+        }
+        .phone-number {
+            font-family: 'Amiri', serif;
+            font-size: clamp(0.65rem, 2.5vw, 0.8rem);
+            color: #4caf50;
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            letter-spacing: 0.5px;
+            margin-top: 5px;
+            direction: ltr;
+            unicode-bidi: embed;
+        }
+        .login-container { display: flex; justify-content: center; align-items: center; padding: 20px 15px; background: linear-gradient(to bottom, #e8f5e9 0%, #ffffff 100%); }
+        .login-box { background: white; padding: 25px 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); width: 100%; max-width: 400px; border: 2px solid #1976d2; }
+        .login-title { text-align: center; color: #0d47a1; font-size: clamp(1.3rem, 6vw, 2rem); font-weight: 800; margin-bottom: 20px; }
+        .login-input-group { margin-bottom: 15px; }
+        .login-input-group label { display: block; font-weight: 700; color: #0d47a1; margin-bottom: 6px; font-size: clamp(0.9rem, 4vw, 1.1rem); }
+        .login-input-group input { width: 100%; padding: 12px; border: 2px solid #1976d2; border-radius: 8px; font-size: 1rem; font-family: 'Cairo', sans-serif; text-align: center; }
+        .login-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%); color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 800; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4); }
+        .error-msg { background: #ffebee; color: #c62828; padding: 10px; border-radius: 6px; text-align: center; margin-top: 12px; font-weight: 700; font-size: 0.9rem; display: none; }
+        .user-info { background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%); color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: clamp(0.8rem, 3.5vw, 1rem); }
+        .user-info > span { flex: 1; min-width: 120px; }
+        .user-info > div { display: flex; gap: 8px; flex-wrap: wrap; }
+        .admin-btn, .logout-btn { padding: 8px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: clamp(0.75rem, 3.5vw, 0.95rem); border: none; transition: all 0.3s ease; white-space: nowrap; }
+        .admin-btn { background: #ff9800; color: white; }
+        .admin-btn:hover { background: #f57c00; transform: scale(1.05); }
+        .logout-btn { background: #d32f2f; color: white; }
+        .logout-btn:hover { background: #b71c1c; transform: scale(1.05); }
+        .content, .admin-panel { padding: 15px; background: linear-gradient(to bottom, #e8f5e9 0%, #ffffff 100%); display: none; }
+        .admin-panel { background: linear-gradient(to bottom, #fff3e0 0%, #ffffff 100%); }
+        .admin-title { color: #e65100; font-size: clamp(1.3rem, 6vw, 2rem); font-weight: 800; margin-bottom: 20px; text-align: center; }
+        .back-btn { background: #1976d2; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 0.95rem; margin-bottom: 15px; transition: all 0.3s ease; }
+        .back-btn:hover { background: #1565c0; }
+        .admin-info { background: #e3f2fd; border: 2px solid #1976d2; border-radius: 8px; padding: 12px; margin-bottom: 15px; text-align: center; color: #0d47a1; font-weight: 700; font-size: clamp(0.8rem, 3.5vw, 0.95rem); }
+        .storage-status { background: #e8f5e9; color: #2e7d32; padding: 10px; border-radius: 8px; text-align: center; margin-bottom: 15px; font-weight: 700; border: 2px solid #4caf50; font-size: clamp(0.8rem, 3.5vw, 0.9rem); }
+        .auto-backup-info { background: #fff3e0; color: #e65100; padding: 10px; border-radius: 8px; text-align: center; margin-bottom: 15px; font-weight: 700; border: 2px solid #ff9800; font-size: clamp(0.75rem, 3.5vw, 0.85rem); }
+        .add-user-btn { background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 800; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 0.95rem; margin-bottom: 15px; transition: all 0.3s ease; width: 100%; max-width: 300px; display: block; margin-left: auto; margin-right: auto; }
+        .add-user-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4); }
+        .data-management { background: white; padding: 15px; border-radius: 10px; margin-top: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border: 2px solid #e0e0e0; }
+        .data-management h3 { color: #0d47a1; margin-bottom: 12px; text-align: center; font-size: clamp(0.9rem, 4vw, 1.1rem); }
+        .data-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .data-btn { padding: 10px 20px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 0.9rem; transition: all 0.3s ease; }
+        .export-btn { background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%); color: white; }
+        .export-btn:hover { background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%); transform: translateY(-2px); }
+        .import-btn { background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white; position: relative; }
+        .import-btn:hover { background: linear-gradient(135deg, #f57c00 0%, #ef6c00 100%); transform: translateY(-2px); }
+        .reset-btn { background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); color: white; }
+        .reset-btn:hover { background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%); transform: translateY(-2px); }
+        #fileInput { display: none; }
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .users-table { width: 100%; min-width: 600px; border-collapse: collapse; background: white; }
+        .users-table th { background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%); color: white; padding: 12px 8px; font-weight: 800; font-size: clamp(0.75rem, 3vw, 0.9rem); white-space: nowrap; }
+        .users-table td { padding: 10px 8px; border-bottom: 1px solid #e0e0e0; text-align: center; font-size: clamp(0.8rem, 3.5vw, 0.9rem); }
+        .users-table tr:hover { background: #f5f5f5; }
+        .edit-input { padding: 6px 8px; border: 2px solid #1976d2; border-radius: 5px; font-family: 'Cairo', sans-serif; width: 100%; max-width: 120px; text-align: center; font-size: 0.85rem; }
+        .save-btn, .delete-btn { padding: 6px 12px; border-radius: 5px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 0.8rem; border: none; transition: all 0.3s ease; margin: 2px; }
+        .save-btn { background: #4caf50; color: white; }
+        .save-btn:hover { background: #45a049; transform: scale(1.05); }
+        .delete-btn { background: #d32f2f; color: white; }
+        .delete-btn:hover { background: #b71c1c; }
+        .input-section { background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%); border-radius: 12px; padding: 20px 15px; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); border: 2px solid #4caf50; }
+        .input-title { color: white; font-size: clamp(1.1rem, 5vw, 1.5rem); font-weight: 700; margin-bottom: 15px; text-align: center; }
+        .input-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media (min-width: 600px) { .input-grid { grid-template-columns: repeat(2, 1fr); } }
+        .input-group { background: rgba(255,255,255,0.95); padding: 15px; border-radius: 10px; border: 2px solid #4caf50; }
+        .input-group label { display: block; font-weight: 700; color: #0d47a1; margin-bottom: 8px; font-size: clamp(0.9rem, 4vw, 1.1rem); }
+        .input-wrapper { display: flex; align-items: center; gap: 8px; }
+        .input-wrapper input { flex: 1; padding: 12px; border: 2px solid #1976d2; border-radius: 6px; font-size: 1.1rem; font-weight: 700; text-align: center; color: #0d47a1; font-family: 'Cairo', sans-serif; min-width: 0; }
+        .unit { background: #4caf50; color: white; padding: 10px 14px; border-radius: 6px; font-weight: 800; font-size: 0.9rem; white-space: nowrap; }
+        .results-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media (min-width: 640px) { .results-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .results-grid { grid-template-columns: repeat(4, 1fr); } }
+        .cabin-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.15); border: 2px solid #e0e0e0; transition: all 0.3s ease; }
+        .cabin-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.2); border-color: #1976d2; }
+        .cabin-header { padding: 14px; text-align: center; font-weight: 800; font-size: clamp(1rem, 4.5vw, 1.3rem); color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+        .rear { background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%); }
+        .side { background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%); }
+        .opposite { background: linear-gradient(135deg, #0277bd 0%, #01579b 100%); }
+        .adjacent { background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%); }
+        .cabin-body { padding: 15px; }
+        .data-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0e0e0; gap: 10px; }
+        .data-row:last-child { border-bottom: none; }
+        .data-label { font-weight: 700; color: #424242; font-size: clamp(0.8rem, 3.5vw, 0.95rem); flex: 1; }
+        .data-value { font-weight: 800; color: #0d47a1; font-size: clamp(0.85rem, 3.5vw, 1rem); background: #e3f2fd; padding: 6px 10px; border-radius: 6px; border: 1px solid #1976d2; min-width: 80px; text-align: center; }
+        .data-value.highlight { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+        .door-opening { background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white; padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: clamp(0.8rem, 3.5vw, 0.95rem); box-shadow: 0 3px 8px rgba(0,0,0,0.2); white-space: nowrap; }
+        .machine-load { background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%); color: white; padding: 8px; border-radius: 8px; text-align: center; font-weight: 800; font-size: clamp(0.9rem, 4vw, 1.1rem); margin-top: 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.2); }
+        .technical-support { background: linear-gradient(135deg, #ff5722 0%, #d84315 100%); color: white; padding: 8px; border-radius: 8px; text-align: center; font-weight: 800; font-size: clamp(0.85rem, 3.5vw, 1rem); margin-top: 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.2); animation: pulse 2s infinite; }
+        
+        /* رسالة وزارة السياحة - متطابق */
+        .tourism-compliance.valid {
+            background: #ffffff;
+            color: #1976d2;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: clamp(0.7rem, 3vw, 0.85rem);
+            text-align: center;
+            margin-top: 10px;
+            border: 2px solid #1976d2;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            line-height: 1.4;
+        }
+        
+        /* رسالة وزارة السياحة - غير متطابق */
+        .tourism-compliance.invalid {
+            background: #ffffff;
+            color: #c62828;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: clamp(0.7rem, 3vw, 0.85rem);
+            text-align: center;
+            margin-top: 10px;
+            border: 2px solid #c62828;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            line-height: 1.4;
+        }
+        
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        @media (min-width: 1200px) { .container { max-width: 1400px; } body { padding: 20px; } }
+        @media (max-width: 360px) { 
+            .logo-text { font-size: 2rem; } 
+            .system-title { font-size: 1rem; }
+            .designer-credit { font-size: 0.6rem; } 
+            .phone-number { font-size: 0.6rem; }
+            .login-box { padding: 20px 15px; } 
+            .input-section { padding: 15px 12px; } 
+            .cabin-body { padding: 12px; } 
+            .data-row { flex-direction: column; align-items: flex-start; gap: 5px; } 
+            .data-value { width: 100%; } 
+            .tourism-compliance { font-size: 0.65rem; padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <div class="header-right">
+                    <div class="designer-credit">هذا النظام من تصميم<br>المهندس: محمد الزبيدي</div>
+                    <div class="phone-number">00966540693501</div>
+                </div>
+                <div class="header-center">
+                    <div class="logo-text">المعراج</div>
+                    <div class="system-title">نظام مقاسات كبائن المصاعد</div>
+                </div>
+            </div>
+        </div>
+        <div class="login-container" id="loginSection">
+            <div class="login-box">
+                <div class="login-title">تسجيل الدخول</div>
+                <div class="login-input-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="username" placeholder="أدخل اسم المستخدم">
+                </div>
+                <div class="login-input-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور">
+                </div>
+                <button class="login-btn" onclick="login()">دخول</button>
+                <div class="error-msg" id="errorMsg">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+            </div>
+        </div>
+        <div class="user-info" id="userInfo" style="display: none;">
+            <span>المستخدم: <span id="currentUserName"></span></span>
+            <div>
+                <button class="admin-btn" id="adminPanelBtn" onclick="showAdminPanel()" style="display: none;">لوحة التحكم</button>
+                <button class="logout-btn" onclick="logout()">تسجيل خروج</button>
+            </div>
+        </div>
+        <div class="content" id="mainContent">
+            <div class="input-section">
+                <div class="input-title">إدخال مقاسات البير</div>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label>عمق البير</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="shaftDepth" placeholder="0" oninput="calculate()">
+                            <span class="unit">مم</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>عرض البير (X)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="shaftWidth" placeholder="0" oninput="calculate()">
+                            <span class="unit">مم</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="results-grid" id="results"></div>
+        </div>
+        <div class="admin-panel" id="adminPanel">
+            <button class="back-btn" onclick="showMainContent()">العودة للحاسبة</button>
+            <div class="admin-title">لوحة تحكم المدير</div>
+            <div class="storage-status" id="storageStatus">✓ البيانات محفوظة تلقائياً في المتصفح</div>
+            <div class="auto-backup-info" id="autoBackupInfo">📁 النسخ الاحتياطي التلقائي: <span id="lastBackupTime">--</span></div>
+            <div class="admin-info">يمكنك هنا تغيير أسماء المستخدمين وكلمات المرور الخاصة بهم. الحد الأقصى: 15 مستخدم.</div>
+            <button class="add-user-btn" onclick="addNewUser()">+ إضافة مستخدم جديد</button>
+            <div class="table-wrapper">
+                <table class="users-table">
+                    <thead>
+                        <tr><th>اسم المستخدم</th><th>كلمة المرور</th><th>الإجراءات</th></tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+            <div class="data-management">
+                <h3>إدارة البيانات (تصدير/استيراد)</h3>
+                <div class="data-buttons">
+                    <button class="data-btn export-btn" onclick="manualExport()">📥 تصدير يدوي (JSON)</button>
+                    <button class="data-btn import-btn" onclick="document.getElementById('fileInput').click()">📤 استيراد يدوي (JSON)</button>
+                    <input type="file" id="fileInput" accept=".json" onchange="manualImport(this)">
+                    <button class="data-btn reset-btn" onclick="resetToDefault()">🔄 استعادة الافتراضية</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // ==================== إدارة التخزين المحلي ====================
+        const STORAGE_KEY = 'meraj_users_data';
+        const AUTO_BACKUP_KEY = 'meraj_auto_backup';
+        const BACKUP_TIMESTAMP_KEY = 'meraj_backup_time';
+        
+        const DEFAULT_USERS = {
+            'admin': 'admin0101',
+            'user1': 'pass1', 'user2': 'pass2', 'user3': 'pass3', 'user4': 'pass4', 'user5': 'pass5',
+            'user6': 'pass6', 'user7': 'pass7', 'user8': 'pass8', 'user9': 'pass9', 'user10': 'pass10',
+            'user11': 'pass11', 'user12': 'pass12', 'user13': 'pass13', 'user14': 'pass14', 'user15': 'pass15'
+        };
+
+        function loadUsers() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    updateBackupTime();
+                    return JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error('Error loading from localStorage:', e);
+            }
+            return { ...DEFAULT_USERS };
+        }
+
+        function saveUsers() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+                localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(users));
+                localStorage.setItem(BACKUP_TIMESTAMP_KEY, new Date().toISOString());
+                
+                updateStorageStatus('✓ تم حفظ التغييرات تلقائياً', 'success');
+                updateBackupTime();
+                console.log('تم حفظ البيانات:', Object.keys(users).length, 'مستخدم');
+            } catch (e) {
+                console.error('Error saving to localStorage:', e);
+                updateStorageStatus('✗ خطأ في الحفظ', 'error');
+            }
+        }
+
+        function restoreAutoBackup() {
+            try {
+                const backup = localStorage.getItem(AUTO_BACKUP_KEY);
+                if (backup) {
+                    const backupData = JSON.parse(backup);
+                    const backupTime = localStorage.getItem(BACKUP_TIMESTAMP_KEY);
+                    const timeStr = backupTime ? new Date(backupTime).toLocaleString('ar-SA') : 'غير معروف';
+                    
+                    if (confirm(`📁 هناك نسخة احتياطية تلقائية!\n\nتاريخ النسخة: ${timeStr}\nعدد المستخدمين: ${Object.keys(backupData).length}\n\nهل تريد استعادة هذه النسخة؟`)) {
+                        users = backupData;
+                        saveUsers();
+                        alert('✓ تم استعادة النسخة الاحتياطية بنجاح!');
+                        return true;
+                    }
+                }
+            } catch (e) {
+                console.error('Error restoring backup:', e);
+            }
+            return false;
+        }
+
+        function updateBackupTime() {
+            const timeEl = document.getElementById('lastBackupTime');
+            const timestamp = localStorage.getItem(BACKUP_TIMESTAMP_KEY);
+            if (timeEl && timestamp) {
+                const date = new Date(timestamp);
+                timeEl.textContent = date.toLocaleString('ar-SA');
+            } else if (timeEl) {
+                timeEl.textContent = 'غير متوفر';
+            }
+        }
+
+        function updateStorageStatus(message, type) {
+            const statusEl = document.getElementById('storageStatus');
+            if (statusEl) {
+                statusEl.textContent = message;
+                statusEl.style.background = type === 'success' ? '#e8f5e9' : '#ffebee';
+                statusEl.style.color = type === 'success' ? '#2e7d32' : '#c62828';
+                statusEl.style.borderColor = type === 'success' ? '#4caf50' : '#f44336';
+                
+                setTimeout(() => {
+                    statusEl.style.background = '#e8f5e9';
+                    statusEl.style.color = '#2e7d32';
+                    statusEl.style.borderColor = '#4caf50';
+                }, 3000);
+            }
+        }
+
+        function autoExport() {
+            try {
+                const dataStr = JSON.stringify(users, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `meraj_auto_backup_${new Date().toISOString().split('T')[0]}_${Date.now()}.json`;
+                document.body.appendChild(a);
+                
+                setTimeout(() => {
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    console.log('تم التصدير التلقائي');
+                }, 100);
+            } catch (e) {
+                console.error('Auto export failed:', e);
+            }
+        }
+
+        function manualExport() {
+            const dataStr = JSON.stringify(users, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `meraj_manual_backup_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            updateStorageStatus('✓ تم تصدير البيانات بنجاح', 'success');
+        }
+
+        function manualImport(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedUsers = JSON.parse(e.target.result);
+                    const userCount = Object.keys(importedUsers).length;
+                    
+                    if (confirm(`هل أنت متأكد من استيراد البيانات؟\n\nعدد المستخدمين في الملف: ${userCount}\nسيتم استبدال جميع البيانات الحالية!`)) {
+                        users = importedUsers;
+                        saveUsers();
+                        loadUsersTable();
+                        updateStorageStatus('✓ تم استيراد البيانات بنجاح', 'success');
+                        alert('✓ تم استيراد البيانات بنجاح!');
+                    }
+                } catch (error) {
+                    alert('✗ خطأ في قراءة الملف: ' + error.message);
+                    updateStorageStatus('✗ خطأ في الاستيراد', 'error');
+                }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        function resetToDefault() {
+            if (confirm('⚠️ هل أنت متأكد؟\n\nسيتم حذف جميع التغييرات واستعادة كلمات المرور الافتراضية!\n\nسيتم أيضاً مسح النسخة الاحتياطية التلقائية.')) {
+                users = { ...DEFAULT_USERS };
+                localStorage.removeItem(AUTO_BACKUP_KEY);
+                localStorage.removeItem(BACKUP_TIMESTAMP_KEY);
+                saveUsers();
+                loadUsersTable();
+                updateStorageStatus('✓ تم استعادة الإعدادات الافتراضية', 'success');
+            }
+        }
+
+        let users = loadUsers();
+        let currentUser = null;
+
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (users.hasOwnProperty(username) && users[username] === password) {
+                currentUser = username;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('userInfo').style.display = 'flex';
+                document.getElementById('mainContent').style.display = 'block';
+                document.getElementById('currentUserName').textContent = username;
+                document.getElementById('errorMsg').style.display = 'none';
+                
+                if (username === 'admin') {
+                    document.getElementById('adminPanelBtn').style.display = 'inline-block';
+                } else {
+                    document.getElementById('adminPanelBtn').style.display = 'none';
+                }
+                calculate();
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('errorMsg').style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('userInfo').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('adminPanelBtn').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('shaftDepth').value = '';
+            document.getElementById('shaftWidth').value = '';
+            document.getElementById('results').innerHTML = '';
+        }
+
+        function showAdminPanel() {
+            if (currentUser !== 'admin') { 
+                alert('غير مصرح لك بالوصول!'); 
+                return; 
+            }
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            updateBackupTime();
+            loadUsersTable();
+        }
+
+        function showMainContent() {
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+        }
+
+        function loadUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            
+            Object.keys(users).forEach(username => {
+                if (username === 'admin') return;
+                
+                const row = document.createElement('tr');
+                
+                const nameCell = document.createElement('td');
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'edit-input';
+                nameInput.value = username;
+                nameInput.id = 'name_' + username;
+                nameCell.appendChild(nameInput);
+                row.appendChild(nameCell);
+                
+                const passCell = document.createElement('td');
+                const passInput = document.createElement('input');
+                passInput.type = 'text';
+                passInput.className = 'edit-input';
+                passInput.value = users[username];
+                passInput.id = 'pass_' + username;
+                passCell.appendChild(passInput);
+                row.appendChild(passCell);
+                
+                const actionCell = document.createElement('td');
+                const saveBtn = document.createElement('button');
+                saveBtn.className = 'save-btn';
+                saveBtn.textContent = 'حفظ';
+                saveBtn.onclick = function() { saveUserChanges(username); };
+                actionCell.appendChild(saveBtn);
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = 'حذف';
+                deleteBtn.onclick = function() { deleteUser(username); };
+                actionCell.appendChild(deleteBtn);
+                
+                row.appendChild(actionCell);
+                tbody.appendChild(row);
+            });
+        }
+
+        function saveUserChanges(oldUsername) {
+            const newUsername = document.getElementById('name_' + oldUsername).value.trim();
+            const newPassword = document.getElementById('pass_' + oldUsername).value.trim();
+            
+            if (!newUsername || !newPassword) { 
+                alert('الرجاء إدخال اسم المستخدم وكلمة المرور'); 
+                return; 
+            }
+            if (newPassword.length < 4) { 
+                alert('كلمة المرور يجب أن تكون 4 أحرف على الأقل'); 
+                return; 
+            }
+            
+            if (newUsername !== oldUsername) {
+                if (users.hasOwnProperty(newUsername)) { 
+                    alert('اسم المستخدم موجود مسبقاً'); 
+                    return; 
+                }
+                users[newUsername] = newPassword;
+                delete users[oldUsername];
+            } else {
+                users[oldUsername] = newPassword;
+            }
+            
+            saveUsers();
+            autoExport();
+            
+            alert('✓ تم حفظ التغييرات بنجاح!\n\n📁 تم إنشاء نسخة احتياطية تلقائية.');
+            loadUsersTable();
+        }
+
+        function deleteUser(username) {
+            if (confirm('هل أنت متأكد من حذف المستخدم ' + username + '؟')) {
+                delete users[username];
+                saveUsers();
+                autoExport();
+                alert('✓ تم حذف المستخدم بنجاح!\n\n📁 تم تحديث النسخة الاحتياطية.');
+                loadUsersTable();
+            }
+        }
+
+        function addNewUser() {
+            const userCount = Object.keys(users).filter(u => u !== 'admin').length;
+            if (userCount >= 15) { 
+                alert('تم الوصول للحد الأقصى (15 مستخدم)'); 
+                return; 
+            }
+            
+            let newUserNum = 1;
+            while (users.hasOwnProperty('user' + newUserNum)) { 
+                newUserNum++; 
+            }
+            
+            const newUsername = 'user' + newUserNum;
+            users[newUsername] = 'pass' + newUserNum;
+            
+            saveUsers();
+            autoExport();
+            
+            alert('✓ تم إضافة المستخدم ' + newUsername + ' بنجاح!\n\n📁 تم إنشاء نسخة احتياطية تلقائية.');
+            loadUsersTable();
+        }
+
+        // ==================== حسابات الكبائن ووزارة السياحة ====================
+        const cabins = {
+            rear: { name: 'ثقال خلفي', depthCoeff: -720, widthCoeff: -480, headerClass: 'rear' },
+            side: { name: 'ثقال جانبي', depthCoeff: -430, widthCoeff: -700, headerClass: 'side' },
+            opposite: { name: 'بابين متقابلين', depthCoeff: -650, widthCoeff: -700, headerClass: 'opposite' },
+            adjacent: { name: 'بابين متجاورين (أبواب أوتو)', depthCoeff: -790, widthCoeff: -440, headerClass: 'adjacent' }
+        };
+
+        // أنواع فتحات الباب المطابقة لاشتراطات وزارة السياحة
+        const VALID_TOURISM_DOOR_TYPES = ['80يدوي', '80CO', '80SO', '90CO', '90SO'];
+
+        function getDoorOpening(shaftWidth, cabinWidth) {
+            const X = shaftWidth;
+            let doorResult = ''; 
+            let doorSize = 0;
+            
+            if (X < 1150) return "غير متطابق";
+            else if (X > 1150 && X <= 1350) { doorResult = "80يدوي"; doorSize = 800; }
+            else if (X > 1350 && X <= 1450) { doorResult = "70SO"; doorSize = 700; }
+            else if (X > 1450 && X <= 1550) { doorResult = "70CO"; doorSize = 700; }
+            else if (X > 1550 && X <= 1640) { doorResult = "80SO"; doorSize = 800; }
+            else if (X > 1640 && X <= 1850) { doorResult = "80CO"; doorSize = 800; }
+            else if (X >= 1851) { doorResult = "90CO"; doorSize = 900; }
+            else return "غير متطابق";
+            
+            if (doorSize > cabinWidth) return "غير متطابق";
+            return doorResult;
+        }
+
+        function getMachineLoad(calculatedLoad, persons) {
+            if (persons > 18) return "يتطلب تدخل فني";
+            if (calculatedLoad <= 450) return "450 kg";
+            if (calculatedLoad <= 630) return "630 kg";
+            if (calculatedLoad <= 800) return "800 kg";
+            if (calculatedLoad <= 1000) return "1000 kg";
+            if (1001 < calculatedLoad && calculatedLoad <= 1300) return "1300 kg";
+            if (calculatedLoad <= 1550) return "1600 kg";
+            return "غير متطابق";
+        }
+
+        // التحقق من اشتراطات وزارة السياحة
+        function checkTourismCompliance(cabinDepth, cabinWidth, doorOpening) {
+            // حساب المساحة
+            const area = (cabinDepth / 1000) * (cabinWidth / 1000);
+            
+            // الشرط 1: المساحة >= 0.9 م²
+            const areaValid = area >= 0.9;
+            // الشرط 2: نوع فتحة الباب مطابق
+            const doorValid = VALID_TOURISM_DOOR_TYPES.includes(doorOpening);
+            
+            const isValid = areaValid && doorValid;
+            
+            return {
+                isValid: isValid,
+                message: isValid ? 'متطابق مع اشتراطات وزارة السياحة' : 'غير متطابق لاشتراطات وزارة السياحة',
+                details: {
+                    area: areaValid,
+                    door: doorValid
+                }
+            };
+        }
+
+        function calculate() {
+            const depth = parseFloat(document.getElementById('shaftDepth').value) || 0;
+            const width = parseFloat(document.getElementById('shaftWidth').value) || 0;
+            let html = '';
+            
+            Object.keys(cabins).forEach(key => {
+                const c = cabins[key];
+                const cabinDepth = depth + c.depthCoeff;
+                const cabinWidth = width + c.widthCoeff;
+                const area = (cabinDepth / 1000) * (cabinWidth / 1000);
+                const load = (area / 0.20) * 80;
+                const persons = Math.floor(area / 0.20);
+                const valid = cabinDepth > 0 && cabinWidth > 0;
+                const doorOpening = valid ? getDoorOpening(width, cabinWidth) : "---";
+                const machineLoad = valid ? getMachineLoad(load, persons) : "---";
+                const isTechnical = valid && persons > 21;
+                
+                // التحقق من اشتراطات وزارة السياحة
+                let tourismMessage = '';
+                let tourismClass = '';
+                if (valid && doorOpening !== "غير متطابق") {
+                    const compliance = checkTourismCompliance(cabinDepth, cabinWidth, doorOpening);
+                    tourismMessage = compliance.message;
+                    tourismClass = compliance.isValid ? 'valid' : 'invalid';
+                } else if (valid) {
+                    tourismMessage = 'غير متطابق لاشتراطات وزارة السياحة';
+                    tourismClass = 'invalid';
+                }
+                
+                html += '<div class="cabin-card">' +
+                    '<div class="cabin-header ' + c.headerClass + '">' + c.name + '</div>' +
+                    '<div class="cabin-body">' +
+                    '<div class="data-row"><span class="data-label">عمق الكابينة</span><span class="data-value">' + (valid ? cabinDepth + ' مم' : '---') + '</span></div>' +
+                    '<div class="data-row"><span class="data-label">عرض الكابينة</span><span class="data-value">' + (valid ? cabinWidth + ' مم' : '---') + '</span></div>' +
+                    '<div class="data-row"><span class="data-label">المساحة الداخلية</span><span class="data-value highlight">' + (valid ? area.toFixed(3) + ' م²' : '---') + '</span></div>' +
+                    '<div class="data-row"><span class="data-label">الحمولة حسب المساحة</span><span class="data-value">' + (valid ? Math.round(load) + ' كغ' : '---') + '</span></div>' +
+                    '<div class="data-row"><span class="data-label">عدد الأشخاص</span><span class="data-value">' + (valid ? persons + ' شخص' : '---') + '</span></div>' +
+                    '<div class="data-row"><span class="data-label">فتحة الباب</span><span class="door-opening">' + doorOpening + '</span></div>';
+                
+                // إضافة رسالة وزارة السياحة
+                if (tourismMessage) {
+                    html += '<div class="tourism-compliance ' + tourismClass + '">' + tourismMessage + '</div>';
+                }
+                
+                html += (isTechnical ? '<div class="technical-support">يتطلب تدخل فني</div>' : '<div class="machine-load">حمولة المكينة: ' + machineLoad + '</div>') +
+                    '</div></div>';
+            });
+            
+            document.getElementById('results').innerHTML = html;
+        }
+
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('loginSection').style.display !== 'none') {
+                    login();
+                }
+            }
+        });
+
+        window.onload = function() {
+            console.log('تم تحميل البيانات:', Object.keys(users).length, 'مستخدم');
+            
+            const hasData = localStorage.getItem(STORAGE_KEY);
+            const hasBackup = localStorage.getItem(AUTO_BACKUP_KEY);
+            
+            if (!hasData && hasBackup) {
+                restoreAutoBackup();
+            }
+            
+            updateBackupTime();
+        };
+    </script>
+</body>
+</html>
